@@ -6,7 +6,6 @@ services:
     ports:
       - "58090:8090"
     environment:
-      PORT: 8090
       MUSIC_DIR: /data/music
       CONF_DIR: /data/conf
       # 改成飞牛 NAS 的局域网 IP

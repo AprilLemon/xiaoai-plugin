@@ -51,7 +51,6 @@ services:
     ports:
       - "58090:8090"
     environment:
-      PORT: 8090
       MUSIC_DIR: /data/music
       CONF_DIR: /data/conf
       PUBLIC_BASE_URL: http://飞牛IP:58090
