@@ -1,6 +1,6 @@
-# MiWave
+# xiaoai-plugin
 
-MiWave 是一个面向飞牛 NAS 的简化小爱音箱控制台。它参考了 [xiaomusic](https://github.com/hanxi/xiaomusic) 的核心思路，将复杂项目收敛为一个可维护的 FastAPI 服务和一个 iOS 风格的深色控制台。
+xiaoai-plugin 是一个面向飞牛 NAS 的简化小爱音箱控制台。它参考了 [xiaomusic](https://github.com/hanxi/xiaomusic) 的核心思路，将复杂项目收敛为一个可维护的 FastAPI 服务和一个家庭音频控制台。
 
 ## 已实现能力
 
@@ -25,8 +25,8 @@ docker compose up -d --build
 
 ```dotenv
 MIWAVE_PORT=58090
-MIWAVE_MUSIC_DIR=/volume1/docker/miwave/music
-MIWAVE_CONF_DIR=/volume1/docker/miwave/conf
+MIWAVE_MUSIC_DIR=/volume1/docker/xiaoai-plugin/music
+MIWAVE_CONF_DIR=/volume1/docker/xiaoai-plugin/conf
 PUBLIC_BASE_URL=http://192.168.1.20:58090
 XIAOMI_ACCOUNT=your-account@example.com
 XIAOMI_PASSWORD=your-password
@@ -44,9 +44,9 @@ XIAOMI_DID=
 
 ```yaml
 services:
-  miwave:
+  xiaoai-plugin:
     image: ghcr.io/aprillemon/xiaoai-plugin:latest
-    container_name: miwave
+    container_name: xiaoai-plugin
     restart: always
     ports:
       - "58090:8090"
@@ -61,7 +61,7 @@ services:
 
 ## 小米扫码登录与播放适配
 
-页面中的扫码按钮会请求小米账号的真实二维码，并通过长轮询检查扫码结果。确认后，MiWave 用 `passToken` 换取 `micoapi` 服务 token，保存到配置卷的 `.mi.token`，然后查询并选择小爱音箱。后续启动会优先复用这个 token，凭据失效时才使用可选的 `XIAOMI_ACCOUNT` 和 `XIAOMI_PASSWORD` 重新登录。
+页面中的扫码按钮会请求小米账号的真实二维码，并通过长轮询检查扫码结果。确认后，xiaoai-plugin 用 `passToken` 换取 `micoapi` 服务 token，保存到配置卷的 `.mi.token`，然后查询并选择小爱音箱。后续启动会优先复用这个 token，凭据失效时才使用可选的 `XIAOMI_ACCOUNT` 和 `XIAOMI_PASSWORD` 重新登录。
 
 1. 打开页面，点击“扫码登录”并用小米 App 扫码
 2. 页面收到确认结果后自动保存 token 和发现音箱

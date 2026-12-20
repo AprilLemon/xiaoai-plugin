@@ -10,7 +10,7 @@ def test_root_and_status_routes():
     root_response = client.get("/")
     status_response = client.get("/api/status")
     assert root_response.status_code == 200
-    assert "MiWave" in root_response.text
+    assert "xiaoai-plugin" in root_response.text
     assert status_response.status_code == 200
     assert "speaker" in status_response.json()
 

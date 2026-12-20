@@ -1,12 +1,12 @@
 services:
-  miwave:
+  xiaoai-plugin:
     image: ghcr.io/aprillemon/xiaoai-plugin:latest
-    container_name: miwave
+    container_name: xiaoai-plugin
     restart: always
     ports:
       - "58090:8090"
     volumes:
       # 改成飞牛上的实际音乐目录
-      - /vol2/1000/MiWave/music:/data/music
+      - /vol2/1000/xiaoai-plugin/music:/data/music
       # 改成飞牛上的实际配置目录
-      - /vol2/1000/MiWave/conf:/data/conf
+      - /vol2/1000/xiaoai-plugin/conf:/data/conf

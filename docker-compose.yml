@@ -1,8 +1,8 @@
 services:
-  miwave:
+  xiaoai-plugin:
     build: .
-    image: miwave:local
-    container_name: miwave
+    image: xiaoai-plugin:local
+    container_name: xiaoai-plugin
     restart: unless-stopped
     ports:
       - "${MIWAVE_PORT:-58090}:8090"

@@ -1,1 +1,1 @@
-"""MiWave application package."""
+"""xiaoai-plugin application package."""

@@ -1,4 +1,4 @@
-"""MiWave API and static web application."""
+"""xiaoai-plugin API and static web application."""
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -18,7 +18,7 @@ from .playback import playback
 from .xiaomi import speaker
 
 
-app = FastAPI(title="MiWave", version="0.1.0")
+app = FastAPI(title="xiaoai-plugin", version="0.1.0")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 app.mount("/static", StaticFiles(directory=str(PROJECT_ROOT / "static")), name="static")
 app.mount("/media", StaticFiles(directory=str(settings.music_dir)), name="media")
