@@ -53,6 +53,6 @@ def test_play_downloads_before_playing(monkeypatch):
     response = client.post("/api/play", json={"title": "远程歌曲", "url": "https://example.com/audio"})
     payload = response.json()
     assert response.status_code == 200
-    assert payload["status"] == "downloading"
-    assert payload["job_id"] in main.jobs
-    assert main.jobs[payload["job_id"]]["status"] == "done"
+    assert payload["status"] == "done"
+    assert payload["id"] in main.jobs
+    assert main.jobs[payload["id"]]["status"] == "done"

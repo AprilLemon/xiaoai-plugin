@@ -118,7 +118,7 @@ async def play(request: PlayRequest) -> dict:
     job_id = secrets.token_urlsafe(8)
     playback.add(item)
     await _download_and_play(job_id, item)
-    return {"ok": True, "status": "downloading", "job_id": job_id, "message": "已开始下载，完成后自动播放"}
+    return jobs[job_id]
 
 
 @app.post("/api/stop")
@@ -139,7 +139,7 @@ async def command(request: CommandRequest) -> dict:
             job_id = secrets.token_urlsafe(8)
             playback.add(first)
             await _download_and_play(job_id, first)
-            return {"parsed": parsed.__dict__, "search": result, "suggested": first, "action": {"ok": True, "status": "downloading", "job_id": job_id}}
+            return {"parsed": parsed.__dict__, "search": result, "suggested": first, "action": jobs[job_id]}
         return {"parsed": parsed.__dict__, "search": result, "message": "没有找到可播放内容"}
     if parsed.intent == "stop":
         return {"parsed": parsed.__dict__, "action": speaker.stop()}
@@ -168,7 +168,7 @@ async def next_track() -> dict:
         return await speaker.play_url_async(item["title"], settings.public_base_url + item["url"])
     job_id = secrets.token_urlsafe(8)
     await _download_and_play(job_id, item)
-    return {"ok": True, "status": "downloading", "job_id": job_id}
+    return jobs[job_id]
 
 
 @app.post("/api/auth/qr")
