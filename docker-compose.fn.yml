@@ -1,6 +1,6 @@
 services:
   miwave:
-    build: .
+    image: ghcr.io/aprillemon/xiaoai-plugin:latest
     container_name: miwave
     restart: always
     ports:

@@ -35,17 +35,17 @@ XIAOMI_DID=
 
 ### 飞牛简化部署
 
-如果使用飞牛 Docker 的 Compose 项目，可以直接使用 `docker-compose.fn.yml`。这个文件只保留端口、音乐目录和配置目录三个部署参数。
+如果使用飞牛 Docker 的 Compose 项目，可以直接使用 `docker-compose.fn.yml`。镜像由 GitHub Actions 自动发布到 GHCR，这个文件只保留端口、音乐目录和配置目录三个部署参数。
 
-1. 将整个项目目录上传到飞牛，例如 `/vol2/1000/MiWave`
-2. 打开 `docker-compose.fn.yml`
+1. 在飞牛 Docker 中新建 Compose 项目
+2. 粘贴下面的 Compose 内容
 3. 修改 `PUBLIC_BASE_URL`、音乐目录和配置目录
-4. 在飞牛 Docker 中导入这个 Compose 文件并点击构建启动
+4. 点击拉取镜像并启动
 
 ```yaml
 services:
   miwave:
-    build: .
+    image: ghcr.io/aprillemon/xiaoai-plugin:latest
     container_name: miwave
     restart: always
     ports:
@@ -60,6 +60,8 @@ services:
 ```
 
 扫码登录不需要填写小米账号和密码。首次扫码后，登录 token 会保存在配置目录，后续容器重启会自动复用。
+
+首次发布后，如果 GHCR 中的镜像显示为私有，需要在 GitHub 仓库的 Packages 页面将 `xiaoai-plugin` 设置为 Public。飞牛即可直接拉取，不需要上传源码。
 
 ## 小米扫码登录与播放适配
 
