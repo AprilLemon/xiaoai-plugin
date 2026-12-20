@@ -1,0 +1,18 @@
+services:
+  miwave:
+    build: .
+    image: miwave:local
+    container_name: miwave
+    restart: unless-stopped
+    ports:
+      - "${MIWAVE_PORT:-58090}:8090"
+    environment:
+      PORT: 8090
+      MUSIC_DIR: /data/music
+      CONF_DIR: /data/conf
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:58090}
+      MINA_TOKEN: ${MINA_TOKEN:-}
+      MINA_DEVICE_ID: ${MINA_DEVICE_ID:-}
+    volumes:
+      - ${MIWAVE_MUSIC_DIR:-./data/music}:/data/music
+      - ${MIWAVE_CONF_DIR:-./data/conf}:/data/conf

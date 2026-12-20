@@ -1,0 +1,5 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+yt-dlp==2025.12.8
+qrcode[pil]==8.2
+python-multipart==0.0.20

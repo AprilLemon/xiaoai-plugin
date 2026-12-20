@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d12" />
+    <title>MiWave · 小爱音箱控制台</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark"><span class="brand-dot"></span><span>MiWave</span><small>小爱音箱控制台</small></div>
+        <div class="topbar-actions"><span class="connection-pill" id="connectionPill">连接检查中</span><button class="ghost-button" id="openLogin">扫码连接</button></div>
+      </header>
+      <main class="main-grid">
+        <section class="hero-section">
+          <div class="eyebrow">家庭音频 · 低打扰控制</div>
+          <h1>把想听的内容，<em>交给小爱。</em></h1>
+          <p class="hero-copy">输入一句口令，MiWave 会先查本地缓存，再从 B 站补齐音频，并把播放任务交给音箱。</p>
+          <form class="command-form" id="commandForm">
+            <label for="commandInput">自然语言口令</label>
+            <div class="command-row"><input id="commandInput" autocomplete="off" placeholder="小爱同学，播放歌曲 小蝌蚪找妈妈" /><button class="primary-button" type="submit">执行口令</button></div>
+            <div class="command-hints"><button type="button" data-command="小爱同学，播放歌曲 小蝌蚪找妈妈">播放儿童故事</button><button type="button" data-command="小爱同学，播放歌曲 周杰伦 晴天">播放歌曲</button><button type="button" data-command="小爱同学，停止播放">停止播放</button></div>
+          </form>
+          <div class="hero-status" id="heroStatus"><span class="status-orb"></span><span>等待你的下一句话</span></div>
+        </section>
+        <section class="now-playing-section panel-section">
+          <div class="section-label"><span>当前设备</span><span id="lastRefresh">刚刚</span></div>
+          <div class="speaker-card"><div class="speaker-avatar">X</div><div><strong id="deviceName">尚未连接小爱音箱</strong><span id="deviceMeta">扫码登录后选择设备</span></div><button class="more-button" id="refreshStatus">刷新</button></div>
+          <div class="track-card"><div class="track-wave"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="track-copy"><span>正在播放</span><strong id="currentTitle">等待播放</strong></div><button class="stop-button" id="stopButton">停止</button></div>
+        </section>
+        <section class="search-section panel-section"><div class="section-heading"><div><div class="section-label">媒体搜索</div><h2>搜索 B 站内容</h2></div><span class="result-count" id="resultCount">本地缓存优先</span></div><form class="search-form" id="searchForm"><input id="searchInput" placeholder="搜索歌曲、故事或合集" /><button class="primary-button" type="submit">搜索</button></form><div class="results-list" id="resultsList"><div class="empty-state"><span class="empty-line"></span><p>搜索后会在这里显示本地命中和 B 站结果</p></div></div></section>
+        <aside class="library-section panel-section"><div class="section-heading"><div><div class="section-label">离线收藏</div><h2>本地音频</h2></div><span class="library-count" id="libraryCount">0 首</span></div><p class="library-note">下载后的音频会保存在 NAS 音乐卷，下次搜索自动优先使用。</p><div class="storage-bar"><span id="storageBar"></span></div><div class="library-list" id="libraryList"></div></aside>
+      </main>
+      <footer class="footer"><span>MiWave 0.1 · 为家庭音频而做</span><span>服务端口由 docker-compose 配置</span></footer>
+    </div>
+    <dialog class="login-dialog" id="loginDialog"><div class="dialog-head"><div><div class="section-label">设备授权</div><h2>扫码连接小爱音箱</h2></div><button class="close-button" id="closeLogin">关闭</button></div><div class="qr-layout"><div class="qr-frame" id="qrFrame"><div class="qr-placeholder">点击下方生成二维码</div></div><div class="qr-copy"><p>使用小米账号扫码授权。授权信息只保存在 NAS 的配置卷中。</p><button class="primary-button" id="createQr">生成二维码</button><a id="loginUrl" target="_blank" rel="noreferrer">打开小米登录页</a><small id="qrMessage">扫码完成后，按部署文档配置 Mina Token 和设备 ID。</small></div></div></dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>

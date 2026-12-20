@@ -1,0 +1,1 @@
+"""MiWave application package."""
