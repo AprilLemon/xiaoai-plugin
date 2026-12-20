@@ -22,6 +22,21 @@ def test_local_only_search_does_not_call_remote_search():
     assert response.json()["results"] == []
 
 
+def test_search_route_returns_bilibili_results(monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "search_bilibili", lambda query: {
+        "query": query,
+        "local": [],
+        "results": [{"id": "BV1demo", "title": "儿歌示例", "url": "https://www.bilibili.com/video/BV1demo"}],
+        "source": "bilibili",
+    })
+    response = client.post("/api/search", json={"query": "儿歌"})
+    assert response.status_code == 200
+    assert response.json()["source"] == "bilibili"
+    assert response.json()["results"][0]["title"] == "儿歌示例"
+
+
 def test_settings_route_persists_public_base_url(monkeypatch, tmp_path):
     from app import main
 

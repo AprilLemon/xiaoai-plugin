@@ -184,16 +184,13 @@ async function handleResultClick(event) {
 function setQrContent(data) {
   const image = data.qr_image ? `<img src="${data.qr_image}" alt="小米账号登录二维码" />` : '<span>二维码生成失败</span>'
   query('#qrStage').innerHTML = image
-  query('#dialogQr').innerHTML = image
   query('#loginUrl').href = data.login_url || '#'
-  query('#dialogLoginUrl').href = data.login_url || '#'
   query('#qrMessage').textContent = data.message || '等待扫码确认'
-  query('#dialogQrMessage').textContent = data.message || '等待扫码确认'
   query('#qrStep').textContent = data.status === 'waiting' ? '等待扫码' : '生成失败'
 }
 
 async function createQr() {
-  const buttons = [query('#createQr'), query('#deviceLogin')]
+  const buttons = [query('#deviceLogin')]
   buttons.forEach((button) => { button.disabled = true })
   query('#qrStep').textContent = '正在生成'
   try {
@@ -206,7 +203,6 @@ async function createQr() {
     } else buttons.forEach((button) => { button.disabled = false })
   } catch (error) {
     query('#qrMessage').textContent = error.message
-    query('#dialogQrMessage').textContent = error.message
     buttons.forEach((button) => { button.disabled = false })
   }
 }
@@ -216,17 +212,15 @@ async function pollQr() {
   try {
     const data = await requestJson(`/api/auth/qr/${encodeURIComponent(state.qrSessionId)}`)
     query('#qrMessage').textContent = data.message || '等待扫码确认'
-    query('#dialogQrMessage').textContent = data.message || '等待扫码确认'
     query('#qrStep').textContent = data.status === 'waiting' ? '等待扫码' : data.status === 'connected' ? '已连接' : '需要重试'
     if (data.status === 'waiting') state.qrTimer = window.setTimeout(pollQr, 2800)
     else {
-      queryAll('#createQr, #deviceLogin').forEach((button) => { button.disabled = false })
-      if (data.status === 'connected') { showToast(data.message || '音箱已连接'); query('#loginDialog').close(); await refreshStatus() }
+      query('#deviceLogin').disabled = false
+      if (data.status === 'connected') { showToast(data.message || '音箱已连接'); await refreshStatus() }
     }
   } catch (error) {
     query('#qrMessage').textContent = error.message
-    query('#dialogQrMessage').textContent = error.message
-    queryAll('#createQr, #deviceLogin').forEach((button) => { button.disabled = false })
+    query('#deviceLogin').disabled = false
   }
 }
 
@@ -257,9 +251,7 @@ function bindEvents() {
   query('#stopButton').addEventListener('click', stopPlayback)
   query('#nextButton').addEventListener('click', nextTrack)
   query('#topbarLogin').addEventListener('click', () => openView('device'))
-  query('#deviceLogin').addEventListener('click', () => { query('#loginDialog').showModal(); createQr() })
-  query('#closeLogin').addEventListener('click', () => query('#loginDialog').close())
-  query('#createQr').addEventListener('click', createQr)
+  query('#deviceLogin').addEventListener('click', createQr)
   queryAll('[data-command]').forEach((button) => button.addEventListener('click', () => { query('#commandInput').value = button.dataset.command; query('#commandForm').requestSubmit() }))
   query('#librarySearch').addEventListener('change', filterLibrary)
   query('#librarySearch').addEventListener('keydown', (event) => { if (event.key === 'Enter') filterLibrary() })
