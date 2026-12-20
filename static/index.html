@@ -3,29 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f3f4f8" />
-    <title>xiaoai-plugin · 设置与控制</title>
+    <meta name="theme-color" content="#0b0e0d" />
+    <title>xiaoai-plugin · 控制室</title>
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <div class="app-shell">
-      <header class="topbar"><a class="brand" href="/" aria-label="xiaoai-plugin 首页"><span class="brand-mark">X</span><span>xiaoai-plugin</span></a><div class="topbar-meta"><span id="connectionPill"><span class="status-dot"></span>等待连接</span><button class="profile-button" type="button" id="openLogin">连接小爱音箱</button></div></header>
-      <div class="workspace">
-        <aside class="sidebar" aria-label="主导航"><p class="sidebar-label">控制台</p><nav class="side-nav"><button class="nav-item active" data-section="deviceSection" data-title="设备"><span class="nav-icon">01</span><span><strong>设备</strong><small>账号与音箱</small></span><span class="nav-arrow">›</span></button><button class="nav-item" data-section="playbackSection" data-title="播放"><span class="nav-icon">02</span><span><strong>播放</strong><small>搜索与队列</small></span><span class="nav-arrow">›</span></button><button class="nav-item" data-section="voiceSection" data-title="语音"><span class="nav-icon">03</span><span><strong>语音</strong><small>口令控制</small></span><span class="nav-arrow">›</span></button><button class="nav-item" data-section="scheduleSection" data-title="定时"><span class="nav-icon">04</span><span><strong>定时</strong><small>计划与执行日志</small></span><span class="nav-arrow">›</span></button><button class="nav-item" data-section="toolboxSection" data-title="工具箱"><span class="nav-icon">05</span><span><strong>工具箱</strong><small>地址与运行状态</small></span><span class="nav-arrow">›</span></button></nav><div class="sidebar-foot"><span class="status-dot"></span><span>数据保存在你的 NAS</span></div></aside>
-        <main class="content"><div class="content-heading"><div><p class="breadcrumb">xiaoai-plugin / 控制台</p><h1 id="pageTitle">设备</h1><p id="pageSubtitle">管理登录账号、音箱和服务器地址</p></div><span class="save-note">设置会自动保存</span></div>
+    <div class="app-frame">
+      <aside class="rail" aria-label="主导航">
+        <a class="brand" href="#dashboard" data-view-link="dashboard" aria-label="xiaoai-plugin 控制室">
+          <span class="brand-mark">x</span>
+          <span class="brand-word">xiaoai</span>
+        </a>
+        <nav class="rail-nav">
+          <button class="rail-link active" type="button" data-view-link="dashboard"><span class="rail-glyph">01</span><span>控制室</span></button>
+          <button class="rail-link" type="button" data-view-link="library"><span class="rail-glyph">02</span><span>音频库</span></button>
+          <button class="rail-link" type="button" data-view-link="device"><span class="rail-glyph">03</span><span>设备</span></button>
+          <button class="rail-link" type="button" data-view-link="settings"><span class="rail-glyph">04</span><span>设置</span></button>
+        </nav>
+        <div class="rail-footer"><span class="signal-dot"></span><span>NAS 在线</span></div>
+      </aside>
 
-          <section class="section-view" id="deviceSection"><div class="section-title"><span class="section-symbol">01</span><div><h2>设备</h2><p>登录小米账号并选择要控制的音箱</p></div></div><div class="settings-card server-card"><div class="card-heading"><div><h3>服务器配置</h3><p>音箱需要访问这里填写的地址来读取 NAS 音频</p></div><span class="card-note">设备播放所需</span></div><div class="server-row"><label for="publicBaseUrl">音箱访问地址</label><div class="server-input"><input id="publicBaseUrl" type="url" placeholder="http://192.168.1.20:58090" /><button class="blue-button" id="saveSettings" type="button">保存</button></div><small>填写飞牛局域网 IP 和端口，例如 http://192.168.1.20:58090</small></div></div><div class="section-title account-title"><span class="section-symbol">+</span><div><h2>添加账号</h2><p>支持扫码登录，登录后自动发现小爱音箱</p></div></div><div class="settings-card account-card"><div class="account-tabs"><button class="tab active" type="button">扫码登录</button><span class="tab-muted">账号密码</span><span class="tab-muted">手动 Token</span></div><p>使用小米 App 扫描二维码，确认后自动创建登录账号。</p><button class="blue-button qr-button" id="createQrInline" type="button">生成登录二维码</button><div class="qr-inline" id="qrInline"><span>二维码会显示在这里</span></div><small id="qrInlineMessage">登录状态会保存在 NAS 配置目录。</small></div><div class="section-title account-title"><span class="section-symbol">03</span><div><h2>已登录账号</h2><p>当前登录状态和设备列表</p></div></div><div class="settings-card account-row"><div><strong id="accountName">等待扫码登录</strong><span id="accountMeta">还没有可用的 Xiaomi 账号</span></div><span class="state-badge" id="accountState">未连接</span><button class="icon-button" id="refreshStatus" type="button" aria-label="刷新设备状态">↻</button></div><div class="settings-card managed-device"><div class="managed-heading"><strong>设备管理</strong><span>自动发现</span></div><div class="managed-device-row"><span class="device-avatar">X</span><div><strong id="deviceName">尚未发现音箱</strong><span id="deviceMeta">扫码登录后会显示设备</span></div><span class="state-badge" id="deviceState">离线</span></div></div></section>
+      <main class="main-shell">
+        <header class="topbar">
+          <div class="topbar-context"><span class="topbar-kicker">家庭音频</span><span class="topbar-slash">/</span><span id="topbarPage">控制室</span></div>
+          <div class="topbar-actions"><span class="connection-status" id="connectionStatus"><span class="signal-dot"></span><span>检查中</span></span><button class="compact-button" id="topbarLogin" type="button">连接音箱</button></div>
+        </header>
 
-          <section class="section-view" id="playbackSection" hidden><div class="section-title"><span class="section-symbol">02</span><div><h2>播放</h2><p>搜索内容、管理当前曲目和本地音频</p></div></div><div class="playback-grid"><div class="settings-card now-playing-card"><div class="card-heading"><div><h3>正在播放</h3><p id="playbackDevice">等待连接音箱</p></div><span class="state-badge" id="playbackState">空闲</span></div><strong class="track-title" id="currentTitle">等待播放</strong><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="player-actions"><button class="outline-button" id="nextButton" type="button">下一首</button><button class="stop-button" id="stopButton" type="button">停止播放</button></div></div><div class="settings-card search-card"><div class="card-heading"><div><h3>搜索内容</h3><p>本地音频优先，在线内容下载后播放</p></div><span class="result-count" id="resultCount">本地优先</span></div><form class="search-form" id="searchForm"><label class="sr-only" for="searchInput">搜索内容</label><input id="searchInput" placeholder="歌曲、故事或合集" /><button class="blue-button" type="submit">搜索</button></form><div class="results-list" id="resultsList"><div class="empty-state"><strong>还没有搜索内容</strong><span>输入关键词开始播放</span></div></div></div></div><div class="settings-card library-card"><div class="card-heading"><div><h3>本地音频</h3><p>下载后的音频会保存在 NAS</p></div><span class="library-count" id="libraryCount">0 首</span></div><div class="library-list" id="libraryList"><div class="empty-state"><span>还没有下载内容</span></div></div></div></section>
+        <section class="view active" id="dashboardView" data-view="dashboard">
+          <div class="intro-row">
+            <div><p class="eyebrow">CONTROL ROOM / 01</p><h1>把声音交给小爱。</h1><p class="intro-copy">搜索、排队、播放，都在一个安静的工作台完成。</p></div>
+            <div class="date-note"><span class="date-label">当前设备</span><strong id="heroDevice">尚未连接</strong></div>
+          </div>
 
-          <section class="section-view" id="voiceSection" hidden><div class="section-title"><span class="section-symbol">03</span><div><h2>语音</h2><p>用一句话搜索并控制播放</p></div></div><div class="settings-card voice-card"><p class="eyebrow">VOICE COMMAND</p><h3>告诉 xiaoai-plugin</h3><p>例如“播放周杰伦的晴天”或“停止播放”。</p><form class="command-form" id="commandForm"><label class="sr-only" for="commandInput">播放口令</label><div class="command-row"><input id="commandInput" autocomplete="off" placeholder="播放儿童故事 小蝌蚪找妈妈" /><button class="blue-button" type="submit">执行口令</button></div></form><div class="command-hints"><button type="button" data-command="播放儿童故事 小蝌蚪找妈妈">儿童故事</button><button type="button" data-command="播放歌曲 周杰伦 晴天">周杰伦 · 晴天</button><button type="button" data-command="停止播放">停止播放</button></div></div></section>
+          <div class="dashboard-grid">
+            <article class="now-playing panel-dark">
+              <div class="panel-topline"><span class="panel-label">正在播放</span><span class="live-state" id="playbackState"><i></i>空闲</span></div>
+              <div class="now-playing-copy"><p class="track-kicker" id="trackKicker">等待一条声音</p><h2 id="currentTitle">还没有播放内容</h2><p class="track-meta" id="trackMeta">连接音箱后，选择一首本地音频或搜索结果</p></div>
+              <div class="equalizer" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="player-footer"><button class="text-button" id="nextButton" type="button">下一首 <b>→</b></button><button class="stop-button" id="stopButton" type="button">停止播放</button></div>
+            </article>
 
-          <section class="section-view" id="scheduleSection" hidden><div class="section-title"><span class="section-symbol">04</span><div><h2>定时</h2><p>安排播放规则和查看执行记录</p></div></div><div class="settings-card empty-feature"><span class="feature-number">04</span><h3>定时播放还没有计划</h3><p>这个版本先保留入口，后续可以添加“每天 20:00 播放睡前故事”等规则。</p><button class="outline-button" type="button" disabled>添加计划</button></div></section>
+            <article class="command-panel panel-light">
+              <div class="panel-topline"><span class="panel-label">自然口令</span><span class="shortcut">⌘ K</span></div>
+              <h2>说一句，就播放。</h2><p>可以说“播放儿童故事”，也可以直接输入歌名。</p>
+              <form class="command-form" id="commandForm"><label class="sr-only" for="commandInput">播放口令</label><input id="commandInput" autocomplete="off" placeholder="播放周杰伦的晴天" /><button class="send-button" type="submit" aria-label="执行口令">执行</button></form>
+              <div class="suggestion-row"><button type="button" data-command="播放儿童故事 小蝌蚪找妈妈">儿童故事</button><button type="button" data-command="播放歌曲 周杰伦 晴天">周杰伦 · 晴天</button><button type="button" data-command="停止播放">停止播放</button></div>
+            </article>
+          </div>
 
-          <section class="section-view" id="toolboxSection" hidden><div class="section-title"><span class="section-symbol">05</span><div><h2>工具箱</h2><p>检查连接、查看接口状态和维护本地数据</p></div></div><div class="tool-grid"><div class="settings-card tool-card"><span class="tool-label">连接检查</span><h3 id="toolConnection">等待检查</h3><p>确认 xiaoai-plugin 服务和小爱音箱登录状态。</p><button class="outline-button" id="toolRefresh" type="button">重新检查</button></div><div class="settings-card tool-card"><span class="tool-label">媒体地址</span><h3 id="toolBaseUrl">未设置</h3><p>小爱音箱读取本地音频时使用的地址。</p><button class="outline-button" id="toolSettings" type="button">修改地址</button></div></div></section>
-        </main>
-      </div><footer class="footer"><span>xiaoai-plugin · 家庭音频控制台</span><span>配置保存在你的 NAS</span></footer>
+          <section class="search-section">
+            <div class="section-heading"><div><p class="eyebrow">FIND SOMETHING</p><h2>搜索声音</h2></div><span class="result-count" id="resultCount">本地 0 · 在线 —</span></div>
+            <form class="search-form" id="searchForm"><label class="sr-only" for="searchInput">搜索歌曲或故事</label><span class="search-prefix">⌕</span><input id="searchInput" placeholder="歌曲、故事、合集或 B 站链接" /><button class="search-button" type="submit">搜索</button></form>
+            <div class="results-list" id="resultsList"><div class="empty-result"><span class="empty-mark">—</span><strong>从一个关键词开始</strong><span>本地音频会优先显示，在线内容下载后自动播放。</span></div></div>
+          </section>
+
+          <div class="signal-strip"><div><span class="strip-label">设备</span><strong id="metricDevice">未连接</strong></div><div><span class="strip-label">本地音频</span><strong id="metricLibrary">0 首</strong></div><div><span class="strip-label">音箱地址</span><strong id="metricEndpoint">未设置</strong></div><button class="strip-link" type="button" data-view-link="settings">管理设置 <b>↗</b></button></div>
+        </section>
+
+        <section class="view" id="libraryView" data-view="library" hidden>
+          <div class="page-heading"><p class="eyebrow">LIBRARY / 02</p><h1>音频库</h1><p>所有下载和挂载到 NAS 的音频，随时可以发给音箱。</p></div>
+          <div class="library-toolbar"><label class="library-search"><span>⌕</span><input id="librarySearch" placeholder="筛选本地音频" /></label><span class="library-total" id="libraryTotal">0 首</span></div>
+          <div class="library-grid" id="libraryGrid"><div class="empty-result"><strong>音频库还是空的</strong><span>在控制室搜索内容，下载后会出现在这里。</span></div></div>
+        </section>
+
+        <section class="view" id="deviceView" data-view="device" hidden>
+          <div class="page-heading"><p class="eyebrow">DEVICE / 03</p><h1>连接你的音箱</h1><p>扫码后，xiaoai-plugin 会保存登录状态并自动发现设备。</p></div>
+          <div class="device-layout">
+            <article class="device-card device-primary"><div class="device-card-top"><span class="device-number">01</span><span class="live-state" id="deviceState"><i></i>未连接</span></div><div class="device-orb"><span>x</span></div><h2 id="deviceName">等待扫码登录</h2><p id="deviceDetail">使用小米 App 扫描右侧二维码，连接完成后就能控制播放。</p><button class="primary-button" id="deviceLogin" type="button">生成登录二维码 <b>→</b></button></article>
+            <article class="qr-card"><div class="qr-card-heading"><div><span class="panel-label">XIAOMI ACCOUNT</span><h2>扫码授权</h2></div><span class="qr-step" id="qrStep">准备就绪</span></div><div class="qr-stage" id="qrStage"><span>点击按钮生成二维码</span></div><p class="qr-message" id="qrMessage">二维码仅用于当前登录，会话结束后自动失效。</p><a class="text-link" id="loginUrl" target="_blank" rel="noreferrer">在浏览器打开登录页 ↗</a></article>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView" data-view="settings" hidden>
+          <div class="page-heading"><p class="eyebrow">SETTINGS / 04</p><h1>让它顺手工作</h1><p>只需要配置一次，之后所有音频都会走这条地址。</p></div>
+          <div class="settings-layout">
+            <article class="settings-card"><div class="settings-card-heading"><span class="device-number">01</span><div><h2>音箱访问地址</h2><p>小爱音箱会通过这个地址读取 NAS 上的音频。</p></div></div><form id="settingsForm"><label for="publicBaseUrl">局域网地址</label><div class="settings-input-row"><input id="publicBaseUrl" type="url" placeholder="http://192.168.1.20:58090" /><button class="primary-button" type="submit">保存</button></div><small>例如 http://192.168.1.20:58090。手机和音箱需要能访问同一地址。</small></form></article>
+            <article class="settings-card quiet-card"><span class="panel-label">运行状态</span><h2>xiaoai-plugin</h2><p>服务运行在你的 NAS，登录 token 和音频文件都保存在配置卷，不会提交到云端。</p><div class="quiet-list"><div><span>服务端口</span><strong>8090</strong></div><div><span>媒体目录</span><strong>/data/music</strong></div><div><span>配置目录</span><strong>/data/conf</strong></div></div></article>
+          </div>
+        </section>
+
+        <footer class="footer"><span>xiaoai-plugin · 家庭音频控制室</span><span>配置保存在你的 NAS</span></footer>
+      </main>
     </div>
-    <dialog class="dialog" id="loginDialog"><div class="dialog-header"><div><p class="eyebrow">设备授权</p><h2>连接小爱音箱</h2></div><button class="close-button" id="closeLogin" type="button">关闭</button></div><div class="qr-layout"><div class="qr-frame" id="qrFrame"><div class="qr-placeholder">点击“生成二维码”开始</div></div><div class="qr-copy"><p>使用小米 App 扫码。确认后 xiaoai-plugin 会自动保存登录状态并查找音箱。</p><button class="blue-button full-button" id="createQr" type="button">生成二维码</button><a id="loginUrl" target="_blank" rel="noreferrer">在浏览器打开登录页</a><small id="qrMessage">登录状态会保存在 NAS 配置目录。</small></div></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div><script type="module" src="/static/app.js"></script>
+
+    <dialog class="login-dialog" id="loginDialog"><div class="dialog-head"><div><span class="panel-label">XIAOMI ACCOUNT</span><h2>连接小爱音箱</h2></div><button class="close-button" id="closeLogin" type="button">关闭</button></div><div class="dialog-layout"><div class="dialog-qr" id="dialogQr"><span>点击生成二维码</span></div><div><p>使用小米 App 扫描二维码。确认后会自动保存登录状态并发现音箱。</p><button class="primary-button full-button" id="createQr" type="button">生成二维码</button><a class="text-link" id="dialogLoginUrl" target="_blank" rel="noreferrer">在浏览器打开登录页 ↗</a><small id="dialogQrMessage">登录状态会保存在 NAS 配置目录。</small></div></div></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/static/app.js"></script>
   </body>
 </html>

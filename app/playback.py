@@ -53,6 +53,30 @@ class PlaybackStore:
             self._write(settings.queue_path, self.queue)
             return None
 
+    def peek_next(self) -> dict | None:
+        """Return the next playable queue item without removing it."""
+        with self._lock:
+            for item in self.queue:
+                if not self.is_blocked(item):
+                    return dict(item)
+            return None
+
+    def remove_by_id(self, item_id: str) -> bool:
+        """Remove one queue item by its stable identifier."""
+        with self._lock:
+            original_length = len(self.queue)
+            self.queue = [item for item in self.queue if item.get("id") != item_id]
+            if len(self.queue) != original_length:
+                self._write(settings.queue_path, self.queue)
+                return True
+            return False
+
+    def clear(self) -> None:
+        """Remove every queued item and persist the empty queue."""
+        with self._lock:
+            self.queue = []
+            self._write(settings.queue_path, self.queue)
+
     def remove(self, item: dict) -> None:
         with self._lock:
             self.queue = [queued for queued in self.queue if queued.get("id") != item.get("id") and queued.get("url") != item.get("url")]

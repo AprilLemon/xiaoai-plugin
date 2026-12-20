@@ -76,12 +76,31 @@ def test_stop_route_uses_real_speaker_stop(monkeypatch):
     assert response.json()["ok"] is True
 
 
-def test_blacklist_route_persists_and_rejects_empty_payload():
+def test_blacklist_route_persists_and_rejects_empty_payload(monkeypatch, tmp_path):
+    from app import main
+
+    monkeypatch.setattr(main.settings, "blacklist_path", tmp_path / "blacklist.json")
+    main.playback.blacklist = set()
     response = client.post("/api/blacklist", json={"id": "api-test-item", "title": "测试跳过"})
     assert response.status_code == 200
     assert "api-test-item" in response.json()["blacklist"]
     invalid_response = client.post("/api/blacklist", json={})
     assert invalid_response.status_code == 400
+
+
+def test_queue_routes_manage_stable_items(monkeypatch, tmp_path):
+    from app import main
+
+    monkeypatch.setattr(main.settings, "queue_path", tmp_path / "queue.json")
+    main.playback.queue = []
+    client.delete("/api/queue")
+    response = client.post("/api/queue", json={"id": "queue-item", "title": "队列歌曲", "url": "/media/queue.mp3"})
+    assert response.status_code == 200
+    assert response.json()["item"]["id"] == "queue-item"
+    assert client.get("/api/playback").json()["queue"][0]["title"] == "队列歌曲"
+    removed = client.delete("/api/queue/queue-item")
+    assert removed.status_code == 200
+    assert removed.json()["playback"]["queue"] == []
 
 
 def test_play_downloads_before_playing(monkeypatch):
@@ -101,6 +120,6 @@ def test_play_downloads_before_playing(monkeypatch):
     response = client.post("/api/play", json={"title": "远程歌曲", "url": "https://example.com/audio"})
     payload = response.json()
     assert response.status_code == 200
-    assert payload["status"] == "done"
+    assert payload["status"] == "queued"
     assert payload["id"] in main.jobs
     assert main.jobs[payload["id"]]["status"] == "done"

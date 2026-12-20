@@ -308,6 +308,7 @@ class XiaomiAdapter:
     def stop(self) -> dict:
         with self._lock:
             self.state.playing = False
+            self.state.current_title = "等待播放"
         return {"ok": True, "message": "已停止播放"}
 
 
