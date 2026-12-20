@@ -64,6 +64,7 @@ MINA_DEVICE_ID=
 ```bash
 python -m venv .venv
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8090
 python -m pytest
 ```
