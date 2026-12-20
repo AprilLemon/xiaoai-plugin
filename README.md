@@ -33,6 +33,35 @@ XIAOMI_PASSWORD=your-password
 XIAOMI_DID=
 ```
 
+### 飞牛简化部署
+
+如果使用飞牛 Docker 的 Compose 项目，可以直接使用 `docker-compose.fn.yml`。这个文件只保留端口、音乐目录和配置目录三个部署参数。
+
+1. 将整个项目目录上传到飞牛，例如 `/vol2/1000/MiWave`
+2. 打开 `docker-compose.fn.yml`
+3. 修改 `PUBLIC_BASE_URL`、音乐目录和配置目录
+4. 在飞牛 Docker 中导入这个 Compose 文件并点击构建启动
+
+```yaml
+services:
+  miwave:
+    build: .
+    container_name: miwave
+    restart: always
+    ports:
+      - "58090:8090"
+    environment:
+      PORT: 8090
+      MUSIC_DIR: /data/music
+      CONF_DIR: /data/conf
+      PUBLIC_BASE_URL: http://飞牛IP:58090
+    volumes:
+      - /飞牛音乐目录:/data/music
+      - /飞牛配置目录:/data/conf
+```
+
+扫码登录不需要填写小米账号和密码。首次扫码后，登录 token 会保存在配置目录，后续容器重启会自动复用。
+
 ## 小米扫码登录与播放适配
 
 页面中的扫码按钮会请求小米账号的真实二维码，并通过长轮询检查扫码结果。确认后，MiWave 用 `passToken` 换取 `micoapi` 服务 token，保存到配置卷的 `.mi.token`，然后查询并选择小爱音箱。后续启动会优先复用这个 token，凭据失效时才使用可选的 `XIAOMI_ACCOUNT` 和 `XIAOMI_PASSWORD` 重新登录。

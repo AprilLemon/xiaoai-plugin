@@ -1,0 +1,18 @@
+services:
+  miwave:
+    build: .
+    container_name: miwave
+    restart: always
+    ports:
+      - "58090:8090"
+    environment:
+      PORT: 8090
+      MUSIC_DIR: /data/music
+      CONF_DIR: /data/conf
+      # 改成飞牛 NAS 的局域网 IP
+      PUBLIC_BASE_URL: http://192.168.1.20:58090
+    volumes:
+      # 改成飞牛上的实际音乐目录
+      - /vol2/1000/MiWave/music:/data/music
+      # 改成飞牛上的实际配置目录
+      - /vol2/1000/MiWave/conf:/data/conf
