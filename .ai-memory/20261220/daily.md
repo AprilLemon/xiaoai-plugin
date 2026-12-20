@@ -7,4 +7,7 @@
 - Added project-root path resolution to FastAPI static mounts so the app works when launched outside the repository root
 - Added a local-only search sentinel used by the dashboard library refresh, preventing an unnecessary yt-dlp network search
 - Added Git and Docker ignore rules and empty data-volume markers
-- Known limitation remains that QR login presents Xiaomi authorization but does not automatically exchange credentials. Mina token and device ID must be configured manually
+- Replaced manual Mina token/device ID settings with `XIAOMI_ACCOUNT`, `XIAOMI_PASSWORD`, and optional `XIAOMI_DID`; the adapter persists `auth.json` and `.mi.token` under the configuration volume
+- Added persistent playback queue and blacklist storage, download-first `/api/play`, `/api/next`, and `/api/blacklist` routes, plus frontend skip and next controls
+- Added regression coverage for blacklist behavior and download-before-play sequencing; compile, pytest, Docker Compose, and ego-browser dashboard checks passed
+- Known limitation remains that `miservice-fork` has no direct QR polling API. The QR page is a login entry and status surface, while automatic account login runs when the configured credentials are available

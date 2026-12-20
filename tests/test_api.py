@@ -28,3 +28,31 @@ def test_qr_route_returns_data_url():
     assert response.status_code == 200
     assert payload["status"] == "pending"
     assert payload["qr_image"].startswith("data:image/png;base64,")
+
+
+def test_blacklist_route_persists_and_rejects_empty_payload():
+    response = client.post("/api/blacklist", json={"id": "api-test-item", "title": "测试跳过"})
+    assert response.status_code == 200
+    assert "api-test-item" in response.json()["blacklist"]
+    invalid_response = client.post("/api/blacklist", json={})
+    assert invalid_response.status_code == 400
+
+
+def test_play_downloads_before_playing(monkeypatch):
+    from app import main
+
+    async def fake_play_url_async(title, url):
+        return {"ok": True, "message": f"played:{title}", "url": url}
+
+    monkeypatch.setattr(main, "download_audio", lambda url: {
+        "ok": True,
+        "title": "下载后的歌曲",
+        "library": [{"id": "downloaded", "title": "下载后的歌曲", "url": "/media/downloaded.mp3", "local": True}],
+    })
+    monkeypatch.setattr(main.speaker, "play_url_async", fake_play_url_async)
+    response = client.post("/api/play", json={"title": "远程歌曲", "url": "https://example.com/audio"})
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["status"] == "downloading"
+    assert payload["job_id"] in main.jobs
+    assert main.jobs[payload["job_id"]]["status"] == "done"

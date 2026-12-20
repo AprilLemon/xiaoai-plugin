@@ -11,8 +11,9 @@ services:
       MUSIC_DIR: /data/music
       CONF_DIR: /data/conf
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:58090}
-      MINA_TOKEN: ${MINA_TOKEN:-}
-      MINA_DEVICE_ID: ${MINA_DEVICE_ID:-}
+      XIAOMI_ACCOUNT: ${XIAOMI_ACCOUNT:-}
+      XIAOMI_PASSWORD: ${XIAOMI_PASSWORD:-}
+      XIAOMI_DID: ${XIAOMI_DID:-}
     volumes:
       - ${MIWAVE_MUSIC_DIR:-./data/music}:/data/music
       - ${MIWAVE_CONF_DIR:-./data/conf}:/data/conf
