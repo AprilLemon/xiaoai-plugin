@@ -10,7 +10,7 @@ MiWave 是一个面向飞牛 NAS 的简化小爱音箱控制台。它参考了 [
 - 后台下载任务，默认将单集或合集转为 MP3 保存到音乐卷
 - 下载完成后自动播放，音频先落入本地音乐卷，再向小米 Mina 服务发送本地 URL
 - 持久化播放队列和黑名单，下一首会跳过被屏蔽内容
-- 扫码登录入口，生成小米登录二维码和授权提示
+- 真正的小米扫码登录，轮询扫码状态并持久化 Mina token
 - 响应式 iOS 风格控制台，包含当前设备、口令输入、搜索、下载和本地收藏
 - Docker Compose 部署，音乐目录和配置目录均可由宿主机卷指定，访问端口可配置
 
@@ -33,14 +33,15 @@ XIAOMI_PASSWORD=your-password
 XIAOMI_DID=
 ```
 
-## 小米登录与播放适配
+## 小米扫码登录与播放适配
 
-页面中的扫码按钮会生成小米账号登录入口。首次部署通过 `XIAOMI_ACCOUNT` 和 `XIAOMI_PASSWORD` 完成一次登录，`miservice-fork` 会把 Mina token 保存到配置卷，后续重启自动复用登录态并发现设备。
+页面中的扫码按钮会请求小米账号的真实二维码，并通过长轮询检查扫码结果。确认后，MiWave 用 `passToken` 换取 `micoapi` 服务 token，保存到配置卷的 `.mi.token`，然后查询并选择小爱音箱。后续启动会优先复用这个 token，凭据失效时才使用可选的 `XIAOMI_ACCOUNT` 和 `XIAOMI_PASSWORD` 重新登录。
 
-1. 部署环境提供小米账号和密码
-2. MiWave 自动登录、保存 token、查询设备列表
+1. 打开页面，点击“扫码登录”并用小米 App 扫码
+2. 页面收到确认结果后自动保存 token 和发现音箱
+3. 以后重启优先复用 `data/conf/.mi.token`
 
-如果账号启用了验证码或额外风控，首次登录可能失败，需要在受信任网络中完成登录后保留配置卷。设置变量后重启容器，`/api/status` 会显示音箱已连接，`/api/play` 会调用 Mina `remote/ubus` 播放入口。
+如果账号启用了验证码或额外风控，二维码确认或 token 交换可能失败。此时可以配置 `XIAOMI_ACCOUNT` 和 `XIAOMI_PASSWORD` 作为重登录兜底。设置后，`/api/status` 会显示音箱连接状态，`/api/play` 会调用 Mina `remote/ubus` 播放入口。
 
 生产部署时建议使用只读的配置文件或 NAS 的密钥管理功能，不要把 token 提交到 Git。
 
@@ -55,7 +56,8 @@ XIAOMI_DID=
 | GET | `/api/jobs/{id}` | 查询下载任务 |
 | POST | `/api/play` | 先下载远程内容，再播放本地音频 |
 | POST | `/api/stop` | 停止当前播放 |
-| POST | `/api/auth/qr` | 创建扫码登录二维码 |
+| POST | `/api/auth/qr` | 创建真实扫码登录二维码 |
+| GET | `/api/auth/qr/{session_id}` | 轮询扫码状态并完成 token 交换 |
 | GET | `/api/playback` | 查看队列和黑名单 |
 | POST | `/api/blacklist` | 将标题或内容 ID 加入黑名单 |
 | POST | `/api/next` | 跳过黑名单内容并播放下一项 |

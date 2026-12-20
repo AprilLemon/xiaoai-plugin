@@ -22,12 +22,35 @@ def test_local_only_search_does_not_call_remote_search():
     assert response.json()["results"] == []
 
 
-def test_qr_route_returns_data_url():
+def test_qr_route_returns_data_url(monkeypatch):
+    from app import main
+
+    async def fake_start_qr_login(session_id):
+        return {"ok": True, "login_url": "https://account.xiaomi.com/qr/demo", "qrcode_url": "https://account.xiaomi.com/qr/demo"}
+
+    monkeypatch.setattr(main.speaker, "start_qr_login", fake_start_qr_login)
     response = client.post("/api/auth/qr")
     payload = response.json()
     assert response.status_code == 200
-    assert payload["status"] == "pending"
+    assert payload["status"] == "waiting"
     assert payload["qr_image"].startswith("data:image/png;base64,")
+
+
+def test_qr_status_polls_and_returns_connected(monkeypatch):
+    from app import main
+
+    async def fake_start_qr_login(session_id):
+        return {"ok": True, "login_url": "https://account.xiaomi.com/qr/demo", "qrcode_url": "https://account.xiaomi.com/qr/demo"}
+
+    async def fake_poll_qr_login(session_id):
+        return {"status": "connected", "message": "已连接 小爱音箱"}
+
+    monkeypatch.setattr(main.speaker, "start_qr_login", fake_start_qr_login)
+    monkeypatch.setattr(main.speaker, "poll_qr_login", fake_poll_qr_login)
+    created = client.post("/api/auth/qr").json()
+    response = client.get(f"/api/auth/qr/{created['session_id']}")
+    assert response.status_code == 200
+    assert response.json()["status"] == "connected"
 
 
 def test_blacklist_route_persists_and_rejects_empty_payload():

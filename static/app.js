@@ -67,5 +67,22 @@ $('#nextButton').addEventListener('click', async () => { const result = await re
 $('#refreshStatus').addEventListener('click', () => refreshStatus().catch((error) => showToast(error.message)))
 $('#openLogin').addEventListener('click', () => $('#loginDialog').showModal())
 $('#closeLogin').addEventListener('click', () => $('#loginDialog').close())
-$('#createQr').addEventListener('click', async () => { const data = await requestJson('/api/auth/qr', { method: 'POST' }); $('#qrFrame').innerHTML = data.qr_image ? `<img src="${data.qr_image}" alt="小米账号登录二维码" />` : '<div class="qr-placeholder">二维码生成失败</div>'; $('#loginUrl').href = data.login_url; $('#loginUrl').textContent = '打开小米登录页'; $('#qrMessage').textContent = data.message })
+$('#createQr').addEventListener('click', async () => {
+  const data = await requestJson('/api/auth/qr', { method: 'POST' })
+  $('#qrFrame').innerHTML = data.qr_image ? `<img src="${data.qr_image}" alt="小米账号登录二维码" />` : '<div class="qr-placeholder">二维码生成失败</div>'
+  $('#loginUrl').href = data.login_url
+  $('#loginUrl').textContent = '打开小米登录页'
+  $('#qrMessage').textContent = data.message
+  if (data.status === 'waiting') {
+    const poll = async () => {
+      try {
+        const status = await requestJson(`/api/auth/qr/${data.session_id}`)
+        $('#qrMessage').textContent = status.message || '等待扫码确认'
+        if (status.status === 'waiting') window.setTimeout(poll, 3000)
+        else if (status.status === 'connected') { showToast(status.message); $('#loginDialog').close(); refreshStatus() }
+      } catch (error) { $('#qrMessage').textContent = error.message }
+    }
+    window.setTimeout(poll, 1000)
+  }
+})
 refreshStatus().catch(() => setHeroStatus('服务已启动，等待音箱连接'))

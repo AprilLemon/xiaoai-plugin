@@ -16,6 +16,6 @@
 
 ## Known limitations
 
-- The installed `miservice-fork` package does not expose a direct QR polling API. QR currently creates a Xiaomi login entry and the automatic credential flow uses configured account/password plus the package token store
+- Xiaomi QR login now follows the reference flow: serviceLogin, longPolling/loginUrl, QR polling, passToken exchange, `.mi.token` persistence, and Mina device discovery. `miservice-fork` is still used for the final Mina device calls
 - Docker image build still requires a running Docker daemon
 - External Mina playback requires `PUBLIC_BASE_URL` to be reachable by the speaker

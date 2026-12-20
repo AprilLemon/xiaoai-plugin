@@ -174,24 +174,23 @@ async def next_track() -> dict:
 @app.post("/api/auth/qr")
 async def create_qr() -> dict:
     session_id = secrets.token_urlsafe(12)
-    login_url = speaker.login_url(session_id)
     try:
+        qr = await speaker.start_qr_login(session_id)
         import qrcode
 
-        image = qrcode.make(login_url)
+        image = qrcode.make(qr["login_url"])
         output = io.BytesIO()
         image.save(output, format="PNG")
         qr_image = "data:image/png;base64," + base64.b64encode(output.getvalue()).decode()
-    except Exception:
-        qr_image = ""
-    qr_sessions[session_id] = {"status": "pending", "created_at": time.time()}
-    if settings.xiaomi_account and settings.xiaomi_password:
-        result = await speaker.connect_async()
-        qr_sessions[session_id] = {"status": "connected" if result.get("ok") else "error", "created_at": time.time(), "message": result.get("message", "")}
-        return {"session_id": session_id, "status": qr_sessions[session_id]["status"], "qr_image": qr_image, "login_url": login_url, "message": result.get("message", "登录完成")}
-    return {"session_id": session_id, "status": "pending", "qr_image": qr_image, "login_url": login_url, "message": "登录入口已创建。配置 XIAOMI_ACCOUNT 和 XIAOMI_PASSWORD 后，MiWave 会自动保存登录态并发现音箱。"}
+        qr_sessions[session_id] = {"status": "waiting", "created_at": time.time()}
+        return {"session_id": session_id, "status": "waiting", "qr_image": qr_image, "login_url": qr["login_url"], "message": "请使用小米 App 扫码，页面会自动等待确认并保存登录态"}
+    except Exception as exc:
+        qr_sessions[session_id] = {"status": "error", "created_at": time.time(), "message": str(exc)}
+        return {"session_id": session_id, "status": "error", "qr_image": "", "login_url": "", "message": f"二维码创建失败：{exc}"}
 
 
 @app.get("/api/auth/qr/{session_id}")
 async def qr_status(session_id: str) -> dict:
-    return qr_sessions.get(session_id, {"status": "expired"})
+    result = await speaker.poll_qr_login(session_id)
+    qr_sessions[session_id] = {**qr_sessions.get(session_id, {}), **result}
+    return {"session_id": session_id, **result}

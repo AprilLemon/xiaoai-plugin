@@ -10,4 +10,5 @@
 - Replaced manual Mina token/device ID settings with `XIAOMI_ACCOUNT`, `XIAOMI_PASSWORD`, and optional `XIAOMI_DID`; the adapter persists `auth.json` and `.mi.token` under the configuration volume
 - Added persistent playback queue and blacklist storage, download-first `/api/play`, `/api/next`, and `/api/blacklist` routes, plus frontend skip and next controls
 - Added regression coverage for blacklist behavior and download-before-play sequencing; compile, pytest, Docker Compose, and ego-browser dashboard checks passed
-- Known limitation remains that `miservice-fork` has no direct QR polling API. The QR page is a login entry and status surface, while automatic account login runs when the configured credentials are available
+- Followed the Songloft MIoT reference implementation and added Xiaomi QR creation, long-poll status checks, passToken-to-micoapi token exchange, token persistence, and automatic device discovery in the existing FastAPI service
+- The QR flow is implemented in MiWave itself; no Songloft plugin project was added
