@@ -41,7 +41,7 @@ class XiaomiAdapter:
             data = json.loads(settings.auth_path.read_text(encoding="utf-8"))
             self.state.device_id = data.get("device_id", "")
             self.state.device_name = data.get("device_name", "小爱音箱")
-            self.state.connected = bool(data.get("authenticated"))
+            self.state.connected = False
         except (OSError, json.JSONDecodeError):
             return
 
@@ -257,6 +257,12 @@ class XiaomiAdapter:
         except Exception as exc:
             return {"ok": False, "message": f"小米登录失败：{exc.__class__.__name__}"}
 
+    async def _ensure_service(self) -> bool:
+        if self._service and self.state.connected:
+            return True
+        result = await self._connect_async()
+        return bool(result.get("ok"))
+
     async def connect_async(self) -> dict:
         return await self._connect_async()
 
@@ -264,16 +270,32 @@ class XiaomiAdapter:
         return asyncio.run(self.connect_async())
 
     async def play_url_async(self, title: str, url: str) -> dict:
-        if not self.state.connected or not self._service:
-            return {"ok": False, "message": "请先完成小米扫码登录"}
+        if not await self._ensure_service():
+            return {"ok": False, "message": "小米登录状态已失效，请重新扫码连接"}
         try:
-            result = await self._service.ubus_request(self.state.device_id, "player_play_url", "mediaplayer", {"url": url, "type": "audio"})
+            result = await self._service.play_by_url(self.state.device_id, url, _type=2)
+            if result.get("code") not in (None, 0):
+                return {"ok": False, "message": "音箱拒绝了播放请求", "result": result}
             with self._lock:
                 self.state.current_title = title
                 self.state.playing = True
             return {"ok": True, "message": "已发送到小爱音箱", "result": result}
         except Exception as exc:
+            self.state.connected = False
             return {"ok": False, "message": f"音箱播放失败：{exc.__class__.__name__}"}
+
+    async def stop_async(self) -> dict:
+        if not await self._ensure_service():
+            return {"ok": False, "message": "小米登录状态已失效，请重新扫码连接"}
+        try:
+            result = await self._service.player_stop(self.state.device_id)
+            with self._lock:
+                self.state.playing = False
+                self.state.current_title = "等待播放"
+            return {"ok": True, "message": "已停止播放", "result": result}
+        except Exception as exc:
+            self.state.connected = False
+            return {"ok": False, "message": f"停止播放失败：{exc.__class__.__name__}"}
 
     def play_url(self, title: str, url: str) -> dict:
         return asyncio.run(self.play_url_async(title, url))

@@ -145,7 +145,7 @@ async def play(request: PlayRequest) -> dict:
 
 @app.post("/api/stop")
 async def stop() -> dict:
-    return speaker.stop()
+    return await speaker.stop_async()
 
 
 @app.post("/api/command")

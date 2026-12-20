@@ -64,6 +64,18 @@ def test_qr_status_polls_and_returns_connected(monkeypatch):
     assert response.json()["status"] == "connected"
 
 
+def test_stop_route_uses_real_speaker_stop(monkeypatch):
+    from app import main
+
+    async def fake_stop_async():
+        return {"ok": True, "message": "已停止播放"}
+
+    monkeypatch.setattr(main.speaker, "stop_async", fake_stop_async)
+    response = client.post("/api/stop")
+    assert response.status_code == 200
+    assert response.json()["ok"] is True
+
+
 def test_blacklist_route_persists_and_rejects_empty_payload():
     response = client.post("/api/blacklist", json={"id": "api-test-item", "title": "测试跳过"})
     assert response.status_code == 200
