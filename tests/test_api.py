@@ -22,6 +22,17 @@ def test_local_only_search_does_not_call_remote_search():
     assert response.json()["results"] == []
 
 
+def test_settings_route_persists_public_base_url(monkeypatch, tmp_path):
+    from app import main
+
+    monkeypatch.setattr(main.settings, "settings_path", tmp_path / "settings.json")
+    monkeypatch.setattr(main.settings, "public_base_url", "")
+    response = client.put("/api/settings", json={"public_base_url": "http://192.168.1.20:58090/"})
+    assert response.status_code == 200
+    assert response.json()["public_base_url"] == "http://192.168.1.20:58090"
+    assert client.get("/api/settings").json()["public_base_url"] == "http://192.168.1.20:58090"
+
+
 def test_qr_route_returns_data_url(monkeypatch):
     from app import main
 
@@ -63,6 +74,8 @@ def test_blacklist_route_persists_and_rejects_empty_payload():
 
 def test_play_downloads_before_playing(monkeypatch):
     from app import main
+
+    monkeypatch.setattr(main.settings, "public_base_url", "http://localhost:8090")
 
     async def fake_play_url_async(title, url):
         return {"ok": True, "message": f"played:{title}", "url": url}

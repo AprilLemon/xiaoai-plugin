@@ -49,6 +49,10 @@ class BlacklistRequest(BaseModel):
     title: str = ""
 
 
+class SettingsRequest(BaseModel):
+    public_base_url: str = Field(min_length=8, max_length=500)
+
+
 def _filter_blocked(result: dict) -> dict:
     result["local"] = [item for item in result.get("local", []) if not playback.is_blocked(item)]
     result["results"] = [item for item in result.get("results", []) if not playback.is_blocked(item)]
@@ -65,6 +69,9 @@ async def _download_and_play(job_id: str, item: dict) -> None:
     if not local_item:
         jobs[job_id] = {"id": job_id, "status": "error", "message": "下载完成，但没有找到本地音频"}
         return
+    if not settings.public_base_url:
+        jobs[job_id] = {"id": job_id, "status": "error", "message": "请先在设置中填写音箱访问地址"}
+        return
     playback.remove(item)
     play_result = await speaker.play_url_async(local_item["title"], settings.public_base_url + local_item["url"])
     jobs[job_id] = {"id": job_id, "status": "done" if play_result.get("ok") else "ready", "message": play_result.get("message", "已下载"), "local": local_item}
@@ -78,6 +85,19 @@ async def index() -> FileResponse:
 @app.get("/api/status")
 async def status() -> dict:
     return {"speaker": speaker.status(), "library_count": len(scan_library()), "jobs": list(jobs.values())[-5:]}
+
+
+@app.get("/api/settings")
+async def get_settings() -> dict:
+    return {"public_base_url": settings.public_base_url}
+
+
+@app.put("/api/settings")
+async def update_settings(request: SettingsRequest) -> dict:
+    public_base_url = request.public_base_url.strip().rstrip("/")
+    if not public_base_url.startswith(("http://", "https://")):
+        raise HTTPException(400, "音箱访问地址必须以 http:// 或 https:// 开头")
+    return {"ok": True, "public_base_url": settings.save_public_base_url(public_base_url)}
 
 
 @app.post("/api/search")
@@ -114,6 +134,8 @@ async def play(request: PlayRequest) -> dict:
     if playback.is_blocked(item):
         return {"ok": False, "message": "这条内容已加入黑名单"}
     if request.url.startswith("/media/"):
+        if not settings.public_base_url:
+            return {"ok": False, "message": "请先在设置中填写音箱访问地址"}
         return await speaker.play_url_async(request.title, settings.public_base_url + request.url)
     job_id = secrets.token_urlsafe(8)
     playback.add(item)
@@ -133,6 +155,8 @@ async def command(request: CommandRequest) -> dict:
         result = _filter_blocked(search_bilibili(parsed.query))
         first = (result.get("local") or result.get("results") or [None])[0]
         if first and first.get("local"):
+            if not settings.public_base_url:
+                return {"parsed": parsed.__dict__, "search": result, "suggested": first, "message": "请先在设置中填写音箱访问地址"}
             action = await speaker.play_url_async(first["title"], settings.public_base_url + first["url"])
             return {"parsed": parsed.__dict__, "search": result, "suggested": first, "action": action}
         if first:
@@ -165,6 +189,8 @@ async def next_track() -> dict:
     if not item:
         return {"ok": False, "message": "播放队列为空"}
     if item.get("url", "").startswith("/media/"):
+        if not settings.public_base_url:
+            return {"ok": False, "message": "请先在设置中填写音箱访问地址"}
         return await speaker.play_url_async(item["title"], settings.public_base_url + item["url"])
     job_id = secrets.token_urlsafe(8)
     await _download_and_play(job_id, item)

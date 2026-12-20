@@ -35,11 +35,11 @@ XIAOMI_DID=
 
 ### 飞牛简化部署
 
-如果使用飞牛 Docker 的 Compose 项目，可以直接使用 `docker-compose.fn.yml`。镜像由 GitHub Actions 自动发布到 GHCR，这个文件只保留端口、音乐目录和配置目录三个部署参数。
+如果使用飞牛 Docker 的 Compose 项目，可以直接使用 `docker-compose.fn.yml`。镜像由 GitHub Actions 自动发布到 GHCR，这个文件只保留端口和两个数据目录。音箱访问地址在网页的“设置”中修改。
 
 1. 在飞牛 Docker 中新建 Compose 项目
 2. 粘贴下面的 Compose 内容
-3. 修改 `PUBLIC_BASE_URL`、音乐目录和配置目录
+3. 修改音乐目录和配置目录
 4. 点击拉取镜像并启动
 
 ```yaml
@@ -50,16 +50,12 @@ services:
     restart: always
     ports:
       - "58090:8090"
-    environment:
-      MUSIC_DIR: /data/music
-      CONF_DIR: /data/conf
-      PUBLIC_BASE_URL: http://飞牛IP:58090
     volumes:
       - /飞牛音乐目录:/data/music
       - /飞牛配置目录:/data/conf
 ```
 
-扫码登录不需要填写小米账号和密码。首次扫码后，登录 token 会保存在配置目录，后续容器重启会自动复用。
+容器启动后，先在网页的“设置”中填写音箱访问地址，例如 `http://192.168.1.20:58090`。小爱音箱会通过这个地址读取 NAS 音频。扫码登录不需要填写小米账号和密码。首次扫码后，登录 token 会保存在配置目录，后续容器重启会自动复用。
 
 首次发布后，如果 GHCR 中的镜像显示为私有，需要在 GitHub 仓库的 Packages 页面将 `xiaoai-plugin` 设置为 Public。飞牛即可直接拉取，不需要上传源码。
 

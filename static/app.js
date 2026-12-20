@@ -67,6 +67,21 @@ $('#nextButton').addEventListener('click', async () => { const result = await re
 $('#refreshStatus').addEventListener('click', () => refreshStatus().catch((error) => showToast(error.message)))
 $('#openLogin').addEventListener('click', () => $('#loginDialog').showModal())
 $('#closeLogin').addEventListener('click', () => $('#loginDialog').close())
+$('#openSettings').addEventListener('click', async () => {
+  const data = await requestJson('/api/settings')
+  $('#publicBaseUrl').value = data.public_base_url
+  $('#settingsDialog').showModal()
+})
+$('#closeSettings').addEventListener('click', () => $('#settingsDialog').close())
+$('#settingsForm').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  try {
+    const data = await requestJson('/api/settings', { method: 'PUT', body: JSON.stringify({ public_base_url: $('#publicBaseUrl').value }) })
+    showToast('设置已保存')
+    $('#publicBaseUrl').value = data.public_base_url
+    $('#settingsDialog').close()
+  } catch (error) { showToast(error.message) }
+})
 $('#createQr').addEventListener('click', async () => {
   const data = await requestJson('/api/auth/qr', { method: 'POST' })
   $('#qrFrame').innerHTML = data.qr_image ? `<img src="${data.qr_image}" alt="小米账号登录二维码" />` : '<div class="qr-placeholder">二维码生成失败</div>'

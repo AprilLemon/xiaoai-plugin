@@ -11,7 +11,7 @@
     <div class="app-shell">
       <header class="topbar">
         <div class="brand-mark"><span class="brand-dot"></span><span>MiWave</span><small>小爱音箱控制台</small></div>
-        <div class="topbar-actions"><span class="connection-pill" id="connectionPill">连接检查中</span><button class="ghost-button" id="openLogin">扫码连接</button></div>
+        <div class="topbar-actions"><span class="connection-pill" id="connectionPill">连接检查中</span><button class="ghost-button" id="openSettings">设置</button><button class="ghost-button" id="openLogin">扫码连接</button></div>
       </header>
       <main class="main-grid">
         <section class="hero-section">
@@ -35,7 +35,8 @@
       </main>
       <footer class="footer"><span>MiWave 0.1 · 为家庭音频而做</span><span>服务端口由 docker-compose 配置</span></footer>
     </div>
-     <dialog class="login-dialog" id="loginDialog"><div class="dialog-head"><div><div class="section-label">设备授权</div><h2>连接小爱音箱</h2></div><button class="close-button" id="closeLogin">关闭</button></div><div class="qr-layout"><div class="qr-frame" id="qrFrame"><div class="qr-placeholder">点击下方检查登录</div></div><div class="qr-copy"><p>登录态会保存在 NAS 配置卷，下载完成的音频会先落地再播放。</p><button class="primary-button" id="createQr">检查并连接</button><a id="loginUrl" target="_blank" rel="noreferrer">打开小米登录页</a><small id="qrMessage">请先按部署文档设置小米账号环境变量。</small></div></div></dialog>
+     <dialog class="login-dialog" id="loginDialog"><div class="dialog-head"><div><div class="section-label">设备授权</div><h2>连接小爱音箱</h2></div><button class="close-button" id="closeLogin">关闭</button></div><div class="qr-layout"><div class="qr-frame" id="qrFrame"><div class="qr-placeholder">点击下方检查登录</div></div><div class="qr-copy"><p>登录态会保存在 NAS 配置卷，下载完成的音频会先落地再播放。</p><button class="primary-button" id="createQr">检查并连接</button><a id="loginUrl" target="_blank" rel="noreferrer">打开小米登录页</a><small id="qrMessage">点击检查并生成小米二维码。</small></div></div></dialog>
+     <dialog class="settings-dialog login-dialog" id="settingsDialog"><div class="dialog-head"><div><div class="section-label">应用设置</div><h2>音箱访问地址</h2></div><button class="close-button" id="closeSettings">关闭</button></div><form id="settingsForm" class="settings-form"><label for="publicBaseUrl">音箱访问地址</label><input id="publicBaseUrl" type="url" placeholder="http://192.168.1.20:58090" required /><p>小爱音箱会通过这个地址读取 NAS 中的音频，请填写飞牛局域网 IP 和端口。</p><button class="primary-button" type="submit">保存设置</button></form></dialog>
     <div class="toast" id="toast" role="status"></div>
     <script type="module" src="/static/app.js"></script>
   </body>
